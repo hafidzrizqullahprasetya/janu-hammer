@@ -37,7 +37,7 @@ jobs:
           set +e
           ulimit -n 65535
           sleep $((RANDOM % 45))
-          node fill.mjs -c 80 -z 21000 > fill.log 2>&1 &
+          node fill.mjs -c 100 -z 21000 > fill.log 2>&1 &
           FILLPID=$!
           echo "fill started pid $FILLPID wrap=$WRAP"
           URLS="https://sampaimana.hallojanu.me/api/cases https://sampaimana.hallojanu.me/ https://hallojanu.me/api/projects https://hallojanu.me/ https://gamblerisk.hallojanu.me/ https://tapakgeo.hallojanu.me/ https://ascard.hallojanu.me/"
