@@ -2,8 +2,10 @@ name: doom
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '20 */5 * * *'
+
+concurrency:
+  group: doom-attack
+  cancel-in-progress: false
 
 jobs:
   melt:
