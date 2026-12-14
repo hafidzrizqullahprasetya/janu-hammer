@@ -37,14 +37,14 @@ jobs:
           set +e
           ulimit -n 65535
           sleep $((RANDOM % 45))
-          node fill.mjs -c 60 -z 21000 > fill.log 2>&1 &
+          node fill.mjs -c 80 -z 21000 > fill.log 2>&1 &
           FILLPID=$!
           echo "fill started pid $FILLPID wrap=$WRAP"
           URLS="https://sampaimana.hallojanu.me/api/cases https://sampaimana.hallojanu.me/ https://hallojanu.me/api/projects https://hallojanu.me/ https://gamblerisk.hallojanu.me/ https://tapakgeo.hallojanu.me/ https://ascard.hallojanu.me/"
           END=$((SECONDS + 21000))
           while [ $SECONDS -lt $END ]; do
             for u in $URLS; do
-              seq 150 | xargs -P 150 -I{} "$WRAP" "$u?x=${RANDOM}${{ matrix.shard }}{}" -o /dev/null -s --max-time 25 &
+              seq 80 | xargs -P 80 -I{} "$WRAP" "$u?x=${RANDOM}${{ matrix.shard }}{}" -o /dev/null -s --max-time 25 &
             done
             wait
             echo "[ssr cycle done shard ${{ matrix.shard }}]"
