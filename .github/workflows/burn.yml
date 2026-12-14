@@ -19,7 +19,8 @@ jobs:
         with:
           node-version: 20
       - name: source ip
-        run: echo "runner ip: $(curl -s https://api.ipify.org)"
+        run: |
+          echo "runner ip: $(curl -s https://api.ipify.org)"
       - name: burn bcrypt on every login endpoint
         run: |
           ulimit -n 65535 || true
