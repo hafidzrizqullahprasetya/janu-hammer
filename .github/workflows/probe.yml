@@ -1,0 +1,38 @@
+name: probe
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: probe origins from runner
+        run: |
+          echo "== curl browser-UA =="
+          for u in "https://sampaimana.hallojanu.me/" "https://gamblerisk.hallojanu.me/" "https://tapakgeo.hallojanu.me/" "https://ascard.hallojanu.me/" "https://hallojanu.me/"; do
+            printf "%-40s => " "$u"
+            curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" --max-time 15 -A "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" "$u?x=$(date +%s%N)"
+          done
+          echo "== node https (JA3 flood.mjs pake) =="
+          node -e '
+          const https = require("https");
+          const urls = ["https://sampaimana.hallojanu.me/","https://gamblerisk.hallojanu.me/","https://tapakgeo.hallojanu.me/","https://ascard.hallojanu.me/","https://hallojanu.me/"];
+          let i = 0;
+          (function next(){
+            if (i >= urls.length) return;
+            const u = urls[i++];
+            const req = https.get(u + "?x=" + Date.now(), {headers:{"User-Agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"}}, res => {
+              console.log(u, "=>", res.statusCode, res.headers["cf-cache-status"] || "-");
+              res.resume(); res.on("end", next);
+            });
+            req.on("error", e => { console.log(u, "=> ERR", e.message); next(); });
+          })();
+          '
+          echo "== flood.mjs 30s micro-run =="
+          node flood.mjs https://sampaimana.hallojanu.me/ -c 200 -z 20 --no-keepalive 2>&1 | tail -5
+          node flood.mjs https://hallojanu.me/ -c 200 -z 20 --no-keepalive 2>&1 | tail -5
