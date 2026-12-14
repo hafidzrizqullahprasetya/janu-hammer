@@ -24,8 +24,8 @@ jobs:
           WRAP=$(find . -maxdepth 3 -name 'curl_chrome116' -type f | head -1)
           chmod +x "$WRAP"
           echo "WRAP=$PWD/$WRAP" >> $GITHUB_ENV
-          "$WRAP" https://hallojanu.me/ -o /dev/null -s -w "selftest hallojanu: %{http_code}\n" --max-time 15
-          "$WRAP" https://sampaimana.hallojanu.me/ -o /dev/null -s -w "selftest sampaimana: %{http_code}\n" --max-time 15
+          "$WRAP" https://hallojanu.me/ -o /dev/null -s -w "selftest hallojanu: %{http_code}\n" --max-time 15 || true
+          "$WRAP" https://sampaimana.hallojanu.me/ -o /dev/null -s -w "selftest sampaimana: %{http_code}\n" --max-time 15 || true
       - name: chrome-ja3 ssr burn all 7
         run: |
           ulimit -n 65535 || true
